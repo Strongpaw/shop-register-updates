@@ -1,0 +1,10 @@
+{
+ "version": "1.2.0",
+ "kind": "patch",
+ "url": "https://raw.githubusercontent.com/Strongpaw/shop-register-updates/updates/releases/1.2.0/Shop-Register-Update-1.2.0.exe",
+ "sha256": "cab19459a65616896c36d993b7d803a307c530545b2bcf83c83935695bff65e7",
+ "size": 355438,
+ "electron": "45",
+ "notes": "Automatic updates: Shop Register now updates itself. Also includes deposit invoices.",
+ "released": "2026-12-02T15:28:07.113Z"
+}
