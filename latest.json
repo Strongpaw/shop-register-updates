@@ -1,10 +1,10 @@
 {
- "version": "1.2.0",
+ "version": "1.2.1",
  "kind": "patch",
- "url": "https://raw.githubusercontent.com/Strongpaw/shop-register-updates/updates/releases/1.2.0/Shop-Register-Update-1.2.0.exe",
- "sha256": "cab19459a65616896c36d993b7d803a307c530545b2bcf83c83935695bff65e7",
- "size": 355438,
+ "url": "https://raw.githubusercontent.com/Strongpaw/shop-register-updates/updates/releases/1.2.1/Shop-Register-Update-1.2.1.exe",
+ "sha256": "2857ad6e1b770adb1d362c5e2e1f1c1bb87d30da73d4c855a113441d8566ddde",
+ "size": 356534,
  "electron": "45",
- "notes": "Automatic updates: Shop Register now updates itself. Also includes deposit invoices.",
- "released": "2026-12-02T15:28:07.113Z"
+ "notes": "Text invoices to customers: a new Text to customer button on every invoice makes a QR code that opens your phone's Messages app with the text ready to send.",
+ "released": "2026-12-07T23:58:02.450Z"
 }
