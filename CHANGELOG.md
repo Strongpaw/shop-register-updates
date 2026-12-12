@@ -1,3 +1,7 @@
+## 1.4.0  (2026-12-11)
+
+Materials, product costs, expenses and Profit & loss built in. Import from the old Shop Manager.
+
 ## 1.3.0  (2026-12-11)
 
 Shipping labels: a Ship it button on every invoice compares USPS and FedEx rates through Shippo, picks the cheapest, buys the label and saves the PDF. Set it up in Business setup → Shipping labels.
