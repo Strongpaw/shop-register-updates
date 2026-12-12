@@ -1,10 +1,10 @@
 {
- "version": "1.3.0",
+ "version": "1.4.0",
  "kind": "patch",
- "url": "https://raw.githubusercontent.com/Strongpaw/shop-register-updates/updates/releases/1.3.0/Shop-Register-Update-1.3.0.exe",
- "sha256": "55a32db2ba605ca15f0c0df518d6c06a2b430a51b75e69298ad7090f0dbd0bdc",
- "size": 362664,
+ "url": "https://raw.githubusercontent.com/Strongpaw/shop-register-updates/updates/releases/1.4.0/Shop-Register-Update-1.4.0.exe",
+ "sha256": "9ce1c3dba8bbf5b43ad8fd0c617c923c454beeb67f3eeab6a9af1a23b248acf2",
+ "size": 373114,
  "electron": "45",
- "notes": "Shipping labels: a Ship it button on every invoice compares USPS and FedEx rates through Shippo, picks the cheapest, buys the label and saves the PDF. Set it up in Business setup → Shipping labels.",
- "released": "2026-12-11T22:07:51.934Z"
+ "notes": "Materials, product costs, expenses and Profit & loss built in. Import from the old Shop Manager.",
+ "released": "2026-12-12T01:13:06.295Z"
 }
