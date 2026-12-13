@@ -1,3 +1,7 @@
+## 1.4.1  (2026-12-13)
+
+Import a supplier receipt's materials from a file without touching your settings.
+
 ## 1.4.0  (2026-12-11)
 
 Materials, product costs, expenses and Profit & loss built in. Import from the old Shop Manager.
