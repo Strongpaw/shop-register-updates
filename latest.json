@@ -1,10 +1,10 @@
 {
- "version": "1.4.0",
+ "version": "1.4.1",
  "kind": "patch",
- "url": "https://raw.githubusercontent.com/Strongpaw/shop-register-updates/updates/releases/1.4.0/Shop-Register-Update-1.4.0.exe",
- "sha256": "9ce1c3dba8bbf5b43ad8fd0c617c923c454beeb67f3eeab6a9af1a23b248acf2",
- "size": 373114,
+ "url": "https://raw.githubusercontent.com/Strongpaw/shop-register-updates/updates/releases/1.4.1/Shop-Register-Update-1.4.1.exe",
+ "sha256": "50afa467e97c81cecb37afdc515b3dbcf660696d0d03765996940eb937f94c34",
+ "size": 373264,
  "electron": "45",
- "notes": "Materials, product costs, expenses and Profit & loss built in. Import from the old Shop Manager.",
- "released": "2026-12-12T01:13:06.295Z"
+ "notes": "Import a supplier receipt's materials from a file without touching your settings.",
+ "released": "2026-12-13T21:33:36.352Z"
 }
