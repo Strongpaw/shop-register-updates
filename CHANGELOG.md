@@ -1,3 +1,7 @@
+## 1.5.0  (2026-12-14)
+
+Website orders: paid orders from your website come in from Square on their own, ready to ship.
+
 ## 1.4.1  (2026-12-13)
 
 Import a supplier receipt's materials from a file without touching your settings.
