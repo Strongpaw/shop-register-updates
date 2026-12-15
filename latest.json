@@ -1,10 +1,10 @@
 {
- "version": "1.4.1",
+ "version": "1.5.0",
  "kind": "patch",
- "url": "https://raw.githubusercontent.com/Strongpaw/shop-register-updates/updates/releases/1.4.1/Shop-Register-Update-1.4.1.exe",
- "sha256": "50afa467e97c81cecb37afdc515b3dbcf660696d0d03765996940eb937f94c34",
- "size": 373264,
+ "url": "https://raw.githubusercontent.com/Strongpaw/shop-register-updates/updates/releases/1.5.0/Shop-Register-Update-1.5.0.exe",
+ "sha256": "8000bef6b95a7f5e6ac95b7d5445ddb2399b865a4814a8d241a237fb30934339",
+ "size": 375004,
  "electron": "45",
- "notes": "Import a supplier receipt's materials from a file without touching your settings.",
- "released": "2026-12-13T21:33:36.352Z"
+ "notes": "Website orders: paid orders from your website come in from Square on their own, ready to ship.",
+ "released": "2026-12-15T02:05:39.871Z"
 }
