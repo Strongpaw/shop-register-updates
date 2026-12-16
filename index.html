@@ -4,10 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Shop Register · Square card payment</title>
+<title>Shop Register</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#3a2317">
 <style>
 :root{color-scheme:dark;--bg:#14100d;--panel:#1e1813;--ink:#f2ebe4;--mute:#b3a69b;--pri:#d49a60;--acc:#ff7a5c;--line:#3a2f27}
-*{box-sizing:border-box}
+*{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:20px}
 main{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;text-align:center}
 h1{font-size:20px;margin:0 0 4px}
@@ -16,6 +20,7 @@ h1{font-size:20px;margin:0 0 4px}
 .go{background:var(--acc);color:#fff}.back{background:var(--pri);color:#1b120c}
 p{color:var(--mute);margin:12px 0 0}
 .ok{font-size:56px;line-height:1;margin:6px 0}
+.logo{width:96px;height:96px;border-radius:22px;margin:0 auto 10px;display:block}
 </style>
 </head>
 <body>
@@ -31,20 +36,36 @@ p{color:var(--mute);margin:12px 0 0}
   const show = (...kids) => { m.replaceChildren(el('h1', {}, 'Shop Register'), ...kids); };
   const backBtn = () => el('a', {class: 'btn back', href: SR}, 'Back to the Shop Register');
 
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  const standalone = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: minimal-ui)').matches;
+  const goBack = () => location.replace(SR);
+
+  // Opened from the home-screen icon: go straight to the Shop Register
+  if (q.get('app') === '1' || (standalone && !location.search)) { show(el('img', {class: 'logo', src: 'icon-192.png', alt: ''}), el('p', {}, 'Opening the Shop Register…')); goBack(); return; }
+
   // Square sends people back here after a charge
   let iosData = null; try { iosData = q.get('data') ? JSON.parse(q.get('data')) : null; } catch (e) {}
   const aErr = q.get('com.squareup.pos.ERROR_CODE'), aOk = q.get('com.squareup.pos.CLIENT_TRANSACTION_ID') || q.get('com.squareup.pos.SERVER_TRANSACTION_ID');
   if (iosData || aErr || aOk) {
     const failed = iosData ? iosData.status !== 'ok' : !!aErr;
     const code = String((iosData && iosData.error_code) || aErr || '').replace(/^com\.squareup\.pos\.(ERROR_)?/i, '').toLowerCase();
-    if (!failed) show(el('div', {class: 'ok'}, '✓'), el('div', {class: 'amt', style: 'font-size:28px'}, 'Payment approved'), el('p', {}, 'Go back to the Shop Register. The sale saves itself as soon as the payment shows up in Square.'), backBtn());
-    else show(el('div', {class: 'amt', style: 'font-size:28px'}, /cancel/.test(code) ? 'Payment canceled' : 'Payment didn’t go through'), el('p', {}, (code ? 'Square said: ' + code.replace(/_/g, ' ') + '. ' : '') + 'Go back to the Shop Register to try again or pick another way to pay.'), backBtn());
+    if (!failed) { show(el('div', {class: 'ok'}, '✓'), el('div', {class: 'amt', style: 'font-size:28px'}, 'Payment approved'), el('p', {}, 'Taking you back to the Shop Register. The sale saves itself as soon as the payment shows up in Square.'), backBtn()); setTimeout(goBack, 1200); }
+    else { show(el('div', {class: 'amt', style: 'font-size:28px'}, /cancel/.test(code) ? 'Payment canceled' : 'Payment didn’t go through'), el('p', {}, (code ? 'Square said: ' + code.replace(/_/g, ' ') + '. ' : '') + 'Taking you back to the Shop Register to try again or pick another way to pay.'), backBtn()); setTimeout(goBack, 2500); }
     return;
   }
 
   // Coming from the Shop Register: open Square with the amount
   const amount = parseInt(q.get('a'), 10), client = q.get('c') || '', note = (q.get('n') || '').slice(0, 200), ref = (q.get('r') || '').slice(0, 64), loc = q.get('l') || '';
-  if (!(amount > 0) || !/^sq0idp-[\w-]+$/.test(client)) { show(el('p', {}, 'Open this from the Card button in the Shop Register.'), backBtn()); return; }
+  if (!(amount > 0) || !/^sq0idp-[\w-]+$/.test(client)) {
+    // Plain visit: offer to install the Shop Register app
+    const inst = el('button', {class: 'btn go', type: 'button', hidden: ''}, 'Install the Shop Register app');
+    show(el('img', {class: 'logo', src: 'icon-192.png', alt: ''}), inst, el('p', {id: 'how'}, 'To put the Shop Register on your home screen: tap Chrome’s ⋮ menu, then Install app (or Add to Home screen). Then open it from the new icon.'), el('a', {class: 'btn back', href: SR, style: 'margin-top:16px'}, 'Open the Shop Register'));
+    let ev = null;
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; inst.hidden = false; });
+    inst.addEventListener('click', async () => { if (!ev) return; ev.prompt(); try { await ev.userChoice; } catch (e) {} ev = null; inst.hidden = true; });
+    addEventListener('appinstalled', () => { inst.hidden = true; document.getElementById('how').textContent = 'Installed. Open the Shop Register from its new icon on your home screen.'; });
+    return;
+  }
   let link;
   if (isAndroid) {
     const x = [['action', 'com.squareup.pos.action.CHARGE'], ['package', 'com.squareup'], ['S.com.squareup.pos.WEB_CALLBACK_URI', here], ['S.com.squareup.pos.CLIENT_ID', client], ['S.com.squareup.pos.API_VERSION', 'v2.0'],
