@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Shop Register · Square card payment</title>
+<style>
+:root{color-scheme:dark;--bg:#14100d;--panel:#1e1813;--ink:#f2ebe4;--mute:#b3a69b;--pri:#d49a60;--acc:#ff7a5c;--line:#3a2f27}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:20px}
+main{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;text-align:center}
+h1{font-size:20px;margin:0 0 4px}
+.amt{font-size:48px;font-weight:800;margin:10px 0 18px}
+.btn{display:block;width:100%;padding:18px;border-radius:14px;border:0;font:inherit;font-weight:700;font-size:20px;text-decoration:none;cursor:pointer;margin-top:10px}
+.go{background:var(--acc);color:#fff}.back{background:var(--pri);color:#1b120c}
+p{color:var(--mute);margin:12px 0 0}
+.ok{font-size:56px;line-height:1;margin:6px 0}
+</style>
+</head>
+<body>
+<main id="m"><h1>Shop Register</h1><p>Loading…</p></main>
+<script>
+(() => {
+  const SR = 'https://claude.ai/artifact/Ms8gKEA8JnTz9AUDL1says#fair';
+  const q = new URLSearchParams(location.search), here = location.origin + location.pathname;
+  const m = document.getElementById('m');
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  const money = c => '$' + (c / 100).toFixed(2);
+  const el = (tag, attrs, text) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v); if (text != null) e.textContent = text; return e; };
+  const show = (...kids) => { m.replaceChildren(el('h1', {}, 'Shop Register'), ...kids); };
+  const backBtn = () => el('a', {class: 'btn back', href: SR}, 'Back to the Shop Register');
+
+  // Square sends people back here after a charge
+  let iosData = null; try { iosData = q.get('data') ? JSON.parse(q.get('data')) : null; } catch (e) {}
+  const aErr = q.get('com.squareup.pos.ERROR_CODE'), aOk = q.get('com.squareup.pos.CLIENT_TRANSACTION_ID') || q.get('com.squareup.pos.SERVER_TRANSACTION_ID');
+  if (iosData || aErr || aOk) {
+    const failed = iosData ? iosData.status !== 'ok' : !!aErr;
+    const code = String((iosData && iosData.error_code) || aErr || '').replace(/^com\.squareup\.pos\.(ERROR_)?/i, '').toLowerCase();
+    if (!failed) show(el('div', {class: 'ok'}, '✓'), el('div', {class: 'amt', style: 'font-size:28px'}, 'Payment approved'), el('p', {}, 'Go back to the Shop Register. The sale saves itself as soon as the payment shows up in Square.'), backBtn());
+    else show(el('div', {class: 'amt', style: 'font-size:28px'}, /cancel/.test(code) ? 'Payment canceled' : 'Payment didn’t go through'), el('p', {}, (code ? 'Square said: ' + code.replace(/_/g, ' ') + '. ' : '') + 'Go back to the Shop Register to try again or pick another way to pay.'), backBtn());
+    return;
+  }
+
+  // Coming from the Shop Register: open Square with the amount
+  const amount = parseInt(q.get('a'), 10), client = q.get('c') || '', note = (q.get('n') || '').slice(0, 200), ref = (q.get('r') || '').slice(0, 64), loc = q.get('l') || '';
+  if (!(amount > 0) || !/^sq0idp-[\w-]+$/.test(client)) { show(el('p', {}, 'Open this from the Card button in the Shop Register.'), backBtn()); return; }
+  let link;
+  if (isAndroid) {
+    const x = [['action', 'com.squareup.pos.action.CHARGE'], ['package', 'com.squareup'], ['S.com.squareup.pos.WEB_CALLBACK_URI', here], ['S.com.squareup.pos.CLIENT_ID', client], ['S.com.squareup.pos.API_VERSION', 'v2.0'],
+      ['i.com.squareup.pos.TOTAL_AMOUNT', String(amount)], ['S.com.squareup.pos.CURRENCY_CODE', 'USD'], ['S.com.squareup.pos.TENDER_TYPES', 'com.squareup.pos.TENDER_CARD'],
+      ['l.com.squareup.pos.AUTO_RETURN_TIMEOUT_MS', '3200']];
+    if (note) x.push(['S.com.squareup.pos.NOTE', note]);
+    if (ref) x.push(['S.com.squareup.pos.REQUEST_METADATA', ref]);
+    if (loc) x.push(['S.com.squareup.pos.LOCATION_ID', loc]);
+    link = 'intent:#Intent;' + x.map(([k, v]) => k + '=' + encodeURIComponent(v).replace(/%2C/g, ',')).join(';') + ';end';
+  } else {
+    const data = {amount_money: {amount, currency_code: 'USD'}, callback_url: here, client_id: client, version: '1.3', notes: note, state: ref, options: {supported_tender_types: ['CREDIT_CARD'], auto_return: true, clear_default_fees: true}};
+    if (loc) data.location_id = loc;
+    link = 'square-commerce-v1://payment/create?data=' + encodeURIComponent(JSON.stringify(data));
+  }
+  show(el('div', {class: 'amt'}, money(amount)), el('a', {class: 'btn go', href: link, id: 'go'}, 'Open Square to charge ' + money(amount)), el('p', {}, 'Take the card on your reader. Square comes back to this page when it’s done.'), el('a', {class: 'btn back', href: SR, style: 'background:transparent;color:var(--mute);border:1px solid var(--line);font-size:16px;padding:12px'}, 'Cancel, back to the Shop Register'));
+})();
+</script>
+</body>
+</html>
