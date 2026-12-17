@@ -3827,7 +3827,7 @@ const posCb = () => String(S.settings.posCb || '').trim() || SR_HOME;
 function posLink(amount, note, ref) {
   return window.__srSquareLink(amount, String(S.settings.posApp || '').trim(), note, ref, S.settings.sqLoc || '', location.origin + location.pathname);
 }
-let posTimer = null, posBusy = false, posSince = 0, posActive = '';
+let posTimer = null, posBusy = false, posSince = 0, posActive = '', posGoneAt = 0;
 const posPending = () => { const p = S.settings.posPending; return p && p.ref && Array.isArray(p.lines) && p.lines.length ? p : null; };
 async function posStart() {
   const c = fairCalc(), f = fairNow(); if (!c.total || !f) return;
@@ -3892,9 +3892,14 @@ function posResume() {
   const p = posPending();
   // another open copy (the Claude app, a browser tab, the desktop app) finished or canceled the charge this copy was showing
   if (posActive && (!p || p.ref !== posActive) && S.ready.sales) {
-    const done = S.sales.find(s => s.posRef === posActive), ref = posActive; posActive = ''; posStop();
-    if (done) { FT = {lines: []}; fairOpenCart = false; fairLast = {id: done.id, change: 0}; if (modalKind === 'pos') closeModal(); renderFair(); toast(`Card sale ${money(done.total)} saved`); }
-    else if (modalKind === 'pos') { closeModal(); toast('That card charge was canceled'); }
+    const done = S.sales.find(s => s.posRef === posActive);
+    if (done) { posActive = ''; posGoneAt = 0; posStop(); FT = {lines: []}; fairOpenCart = false; fairLast = {id: done.id, change: 0}; if (modalKind === 'pos') closeModal(); renderFair(); toast(`Card sale ${money(done.total)} saved`); }
+    else {
+      // The sale can arrive a moment after the charge is cleared, so wait for it before calling the charge canceled.
+      if (!posGoneAt) posGoneAt = Date.now();
+      if (Date.now() - posGoneAt < 15000) { clearTimeout(posResume.t); posResume.t = setTimeout(posResume, 1500); }
+      else { posActive = ''; posGoneAt = 0; posStop(); if (modalKind === 'pos') closeModal(); toast('That card charge was canceled'); }
+    }
   }
   if (!p || !S.ready.settings || !S.ready.sales) return;
   if (!posTimer && mcp) posPoll();
